@@ -144,9 +144,24 @@ const [uiAlerts, setUiAlerts] = useState<any[]>([]);
   useEffect(() => {
     if (!mapContainerRef.current) return;
 
-    // Map init
-    const map = L.map(mapContainerRef.current).setView([20.5937, 78.9629], 5);
-    mapRef.current = map;
+    // Auto-Center Map based on Authority's IP Geolocation via IPStack
+    fetch("https://api.ipstack.com/check?access_key=e052dd18b5f2f10293e52ce8145c9652")
+      .then(r => r.json())
+      .then(data => {
+         const initialCenter = (data && data.latitude && data.longitude) 
+            ? [data.latitude, data.longitude] 
+            : [20.5937, 78.9629];
+         const map = L.map(mapContainerRef.current!).setView(initialCenter as any, 10);
+         mapRef.current = map;
+         setupMap(map);
+      })
+      .catch(() => {
+         const map = L.map(mapContainerRef.current!).setView([20.5937, 78.9629], 5);
+         mapRef.current = map;
+         setupMap(map);
+      });
+
+    const setupMap = (map: L.Map) => {
 
     const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 20,
@@ -816,6 +831,8 @@ function removeAlert(id) {
     map.on(L.Draw.Event.CREATED, onDrawCreated);
     map.on(L.Draw.Event.EDITED, onDrawEdited);
     map.on(L.Draw.Event.DELETED, onDrawDeleted);
+
+    }; // End setupMap function
 
     // Cleanup
     return () => {

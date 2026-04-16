@@ -1,186 +1,13 @@
-// import { useState } from "react";
-// import { Button } from "@/components/ui/button";
-// import { Card } from "@/components/ui/card";
-// import { Input } from "@/components/ui/input";
-// import { Label } from "@/components/ui/label";
-// import { Badge } from "@/components/ui/badge";
-// import { Progress } from "@/components/ui/progress";
-// import { Shield, ArrowLeft } from "lucide-react";
-// import { registerBasic } from "@/lib/pid";
-// import { useLocation } from "wouter";
-// import { setUserItem } from '@/lib/session';
-
-// interface PersonalIdCreationProps {
-//   onComplete: (idData: any) => void;
-//   onBack: () => void;
-// }
-
-// export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCreationProps) {
-//   const [, navigate] = useLocation();
-
-//   const [fullName, setFullName] = useState("");
-//   const [mobile, setMobile] = useState("");
-//   const [email, setEmail] = useState("");
-//   const [isSubmitting, setIsSubmitting] = useState(false);
-//   const [applicationId, setApplicationId] = useState<string | null>(null);
-//   const [error, setError] = useState<string | null>(null);
-
-//   const totalSteps = 1;
-//   const progress = 100;
-
-//   const valid =
-//     fullName.trim().length >= 3 &&
-//     /^\d{10}$/.test(mobile) &&
-//     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-//   const handleSubmit = async () => {
-//     if (!valid) return;
-//     setIsSubmitting(true);
-//     setError(null);
-//     try {
-//       // Register Step 1
-//       const res = await registerBasic(fullName.trim(), mobile.trim(), email.trim());
-//       setApplicationId(res.applicationId);
-
-//       // Persist Step 1 for the current session only
-//       setUserItem("pid_application_id", res.applicationId);
-//       setUserItem("pid_full_name", fullName.trim());
-//       setUserItem("pid_mobile", mobile.trim());
-//       setUserItem("pid_email", email.trim());
-
-//       // Lift minimal state to parent if needed
-//       onComplete({
-//         applicationId: res.applicationId,
-//         status: res.status,
-//         submittedAt: res.createdAt,
-//         fullName,
-//         mobile,
-//         email,
-//       });
-
-//       // Proceed to document upload (Step 2/3 handled there)
-//       navigate("/personal-id-docs");
-//     } catch (e: any) {
-//       setError(e?.message || "Failed to start Personal ID application");
-//     } finally {
-//       setIsSubmitting(false);
-//     }
-//   };
-
-//   return (
-//     <div className="min-h-screen bg-background">
-//       <div className="bg-card border-b p-4">
-//         <div className="flex items-center gap-3">
-//           <Button size="icon" variant="ghost" onClick={onBack}>
-//             <ArrowLeft className="w-5 h-5" />
-//           </Button>
-//           <div className="flex-1">
-//             <h1 className="text-xl font-bold">Create Personal ID</h1>
-//             <div className="flex items-center gap-2 mt-1">
-//               <span className="text-sm text-muted-foreground">Step 1 of {totalSteps}</span>
-//               <Badge variant="secondary" className="text-xs">KYC Required</Badge>
-//             </div>
-//           </div>
-//         </div>
-//         <Progress value={progress} className="mt-3" />
-//       </div>
-
-//       <div className="p-4">
-//         <Card className="p-6 space-y-4">
-//           <div>
-//             <h3 className="text-lg font-semibold mb-1">Basic details</h3>
-//             <p className="text-sm text-muted-foreground">
-//               Enter the details exactly as they appear on Aadhaar or your government ID.
-//             </p>
-//           </div>
-
-//           <div className="space-y-4">
-//             <div>
-//               <Label htmlFor="fullName">Full Name</Label>
-//               <Input
-//                 id="fullName"
-//                 placeholder="As per Aadhaar/Government ID"
-//                 value={fullName}
-//                 onChange={(e) => setFullName(e.target.value)}
-//               />
-//             </div>
-
-//             <div>
-//               <Label htmlFor="mobile">Mobile Number</Label>
-//               <div className="flex">
-//                 <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-muted-foreground text-sm">+91</span>
-//                 <Input
-//                   id="mobile"
-//                   type="tel"
-//                   inputMode="numeric"
-//                   placeholder="10-digit mobile number"
-//                   value={mobile}
-//                   onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-//                   className="rounded-l-none"
-//                 />
-//               </div>
-//             </div>
-
-//             <div>
-//               <Label htmlFor="email">Email ID</Label>
-//               <Input
-//                 id="email"
-//                 type="email"
-//                 placeholder="name@example.com"
-//                 value={email}
-//                 onChange={(e) => setEmail(e.target.value)}
-//               />
-//             </div>
-//           </div>
-
-//           {error && (
-//             <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-2">
-//               {error}
-//             </div>
-//           )}
-
-//           <Button
-//             onClick={handleSubmit}
-//             disabled={!valid || isSubmitting}
-//             className="w-full"
-//             data-testid="pid-continue"
-//           >
-//             {isSubmitting ? "Creating application…" : "Continue"}
-//           </Button>
-//         </Card>
-
-//         <Card className="p-4 mt-4 bg-muted/50">
-//           <div className="flex items-start gap-2">
-//             <Shield className="w-4 h-4 text-safety-blue mt-0.5 flex-shrink-0" />
-//             <div className="text-xs text-muted-foreground">
-//               We only create a temporary application at this step; document verification happens next.
-//             </div>
-//           </div>
-//           {applicationId && (
-//             <div className="mt-3 text-xs">
-//               Application ID: <span className="font-mono">{applicationId}</span>
-//             </div>
-//           )}
-//         </Card>
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Shield, ArrowLeft } from "lucide-react";
-import { registerBasic } from "@/lib/pid";
+import { Shield, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { setUserItem } from "@/lib/session";
-import { useUserData } from "@/context/UserDataContext"; // ✅ NEW: Global context hook
+import { registerBasic } from "@/lib/pid";
+import { useUserData } from "@/context/UserDataContext";
 
 interface PersonalIdCreationProps {
   onComplete: (idData: any) => void;
@@ -189,22 +16,22 @@ interface PersonalIdCreationProps {
 
 export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCreationProps) {
   const [, navigate] = useLocation();
-  const { updatePersonal } = useUserData(); // ✅ NEW: Context updater
+  const { updatePersonal } = useUserData();
 
+  const [documentType, setDocumentType] = useState("Passport");
+  const [documentNumber, setDocumentNumber] = useState("");
   const [fullName, setFullName] = useState("");
-  const [mobile, setMobile] = useState("");
-  const [email, setEmail] = useState("");
+  const [nationality, setNationality] = useState("");
+  const [dob, setDob] = useState("");
+  
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [applicationId, setApplicationId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const totalSteps = 1;
-  const progress = 100;
-
   const valid =
+    documentNumber.trim().length > 3 &&
     fullName.trim().length >= 3 &&
-    /^\d{10}$/.test(mobile) &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    nationality.trim().length >= 2 &&
+    dob !== "";
 
   const handleSubmit = async () => {
     if (!valid) return;
@@ -212,36 +39,36 @@ export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCre
     setError(null);
 
     try {
-      // Register Step 1
-      const res = await registerBasic(fullName.trim(), mobile.trim(), email.trim());
-      setApplicationId(res.applicationId);
+      // In a real app we would use documentNumber, dob, nationality in backend.
+      // We pass the new fields to our register function or save them.
+      const email = `${fullName.replace(/\s/g, '').toLowerCase()}@example.com`; // Placeholder or ask for it
+      const mobile = "9999999999"; 
+      
+      const res = await registerBasic(fullName.trim(), mobile, email);
 
-      // ✅ Persist data in session
       setUserItem("pid_application_id", res.applicationId);
       setUserItem("pid_full_name", fullName.trim());
-      setUserItem("pid_mobile", mobile.trim());
-      setUserItem("pid_email", email.trim());
+      setUserItem("pid_mobile", mobile);
+      setUserItem("pid_email", email);
 
-      // ✅ Update global context instantly
       updatePersonal({
         pid_application_id: res.applicationId,
         pid_full_name: fullName.trim(),
-        pid_mobile: mobile.trim(),
-        pid_email: email.trim(),
+        pid_mobile: mobile,
+        pid_email: email,
       });
 
-      // ✅ Lift minimal state to parent if needed
       onComplete({
         applicationId: res.applicationId,
         status: res.status,
         submittedAt: res.createdAt,
         fullName,
-        mobile,
-        email,
+        documentNumber,
+        nationality,
+        dob
       });
 
-      // ✅ Go to next step
-      navigate("/personal-id-docs");
+      navigate("/personal-id-docs"); // Optionally redirect if further upload needed
     } catch (e: any) {
       setError(e?.message || "Failed to start Personal ID application");
     } finally {
@@ -250,101 +77,120 @@ export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCre
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="bg-card border-b p-4">
-        <div className="flex items-center gap-3">
-          <Button size="icon" variant="ghost" onClick={onBack}>
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div className="flex-1">
-            <h1 className="text-xl font-bold">Create Personal ID</h1>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-sm text-muted-foreground">Step 1 of {totalSteps}</span>
-              <Badge variant="secondary" className="text-xs">KYC Required</Badge>
-            </div>
-          </div>
-        </div>
-        <Progress value={progress} className="mt-3" />
+    <div className="min-h-screen bg-slate-50 relative overflow-hidden flex flex-col items-center py-12 px-4 font-sans">
+      
+      {/* Decorative background gradient */}
+      <div className="absolute top-0 left-0 w-full h-80 bg-gradient-to-b from-teal-50/50 to-transparent pointer-events-none" />
+
+      {/* Header */}
+      <Button variant="ghost" className="self-start absolute top-4 left-4" onClick={onBack}>
+        <ArrowLeft className="w-5 h-5 mr-2" /> Back
+      </Button>
+
+      <div className="text-center mt-10 mb-10 z-10 w-full max-w-4xl px-4">
+        <h1 className="text-5xl md:text-6xl font-black bg-clip-text text-transparent bg-gradient-to-r from-blue-700 via-indigo-600 to-fuchsia-500 mb-4 tracking-tight">
+          Welcome to SAFARA
+        </h1>
+        <p className="text-xl text-slate-600 font-medium tracking-wide">
+          Your Smart Travel Companion
+        </p>
+        <p className="text-base text-slate-500 tracking-wide mt-2">
+          Create your Personal ID to get started
+        </p>
       </div>
 
-      <div className="p-4">
-        <Card className="p-6 space-y-4">
-          <div>
-            <h3 className="text-lg font-semibold mb-1">Basic details</h3>
-            <p className="text-sm text-muted-foreground">
-              Enter the details exactly as they appear on Aadhaar or your government ID.
-            </p>
+      <Card className="z-10 w-full max-w-4xl p-0 overflow-hidden shadow-2xl shadow-blue-900/5 bg-white border-none rounded-2xl">
+        <div className="p-8 md:p-10">
+          
+          {/* Card Header */}
+          <div className="flex items-start justify-between mb-8">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 bg-teal-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-teal-200">
+                <Shield className="w-7 h-7" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-teal-700">Personal ID</h2>
+                <p className="text-slate-500 text-sm mt-0.5">Document Verification & P-ID Creation</p>
+              </div>
+            </div>
+            <CheckCircle2 className="w-8 h-8 text-green-500" />
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="fullName">Full Name</Label>
-              <Input
-                id="fullName"
-                placeholder="As per Aadhaar/Government ID"
+          {/* Form Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+            
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-slate-700">Document Type</Label>
+              <select 
+                className="w-full flex h-11 w-full rounded-md border border-slate-200 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                value={documentType}
+                onChange={(e) => setDocumentType(e.target.value)}
+              >
+                <option>Passport</option>
+                <option>Aadhaar</option>
+                <option>Driver's License</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-slate-700">Document Number</Label>
+              <Input 
+                className="h-11 bg-slate-50/50"
+                placeholder="Enter number" 
+                value={documentNumber}
+                onChange={(e) => setDocumentNumber(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-slate-700">Full Name</Label>
+              <Input 
+                className="h-11 bg-slate-50/50"
+                placeholder="As per document" 
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
               />
             </div>
 
-            <div>
-              <Label htmlFor="mobile">Mobile Number</Label>
-              <div className="flex">
-                <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-muted text-muted-foreground text-sm">+91</span>
-                <Input
-                  id="mobile"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="10-digit mobile number"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                  className="rounded-l-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="email">Email ID</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-slate-700">Nationality</Label>
+              <Input 
+                className="h-11 bg-slate-50/50"
+                placeholder="e.g., Indian" 
+                value={nationality}
+                onChange={(e) => setNationality(e.target.value)}  
               />
             </div>
+
+            <div className="space-y-2 md:col-span-2">
+              <Label className="text-sm font-semibold text-slate-700">Date of Birth</Label>
+              <Input 
+                type="date"
+                className="h-11 bg-slate-50/50 block w-full"
+                value={dob}
+                onChange={(e) => setDob(e.target.value)}
+              />
+            </div>
+
           </div>
 
           {error && (
-            <div className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md p-2">
+            <div className="mt-6 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl p-3">
               {error}
             </div>
           )}
 
-          <Button
+          <Button 
+            className="w-full mt-10 h-14 text-lg font-bold rounded-xl bg-gradient-to-r from-teal-400 via-blue-400 to-purple-400 hover:opacity-90 transition-opacity border-0 text-white shadow-xl shadow-blue-200"
             onClick={handleSubmit}
             disabled={!valid || isSubmitting}
-            className="w-full"
-            data-testid="pid-continue"
           >
-            {isSubmitting ? "Creating application…" : "Continue"}
+            <Shield className="w-5 h-5 mr-3" />
+            {isSubmitting ? "Creating..." : "Create Personal ID"}
           </Button>
-        </Card>
 
-        <Card className="p-4 mt-4 bg-muted/50">
-          <div className="flex items-start gap-2">
-            <Shield className="w-4 h-4 text-safety-blue mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-muted-foreground">
-              We only create a temporary application at this step; document verification happens next.
-            </div>
-          </div>
-          {applicationId && (
-            <div className="mt-3 text-xs">
-              Application ID: <span className="font-mono">{applicationId}</span>
-            </div>
-          )}
-        </Card>
-      </div>
+        </div>
+      </Card>
     </div>
   );
 }

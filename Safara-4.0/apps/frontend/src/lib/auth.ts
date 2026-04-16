@@ -9,7 +9,11 @@ export async function signup(email: string, password: string, phone?: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password, phone })
   });
-  if (!res.ok) throw new Error((await res.json()).error || 'Signup failed');
+  if (!res.ok) {
+    let err = 'Signup failed';
+    try { err = (await res.json()).error || err; } catch (e) { err = `Server Error (${res.status})`; }
+    throw new Error(err);
+  }
   const data: { user: User } & Tokens = await res.json();
   saveTokens(data);
   return data.user;
@@ -21,7 +25,11 @@ export async function loginEmail(email: string, password: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })
   });
-  if (!res.ok) throw new Error((await res.json()).error || 'Login failed');
+  if (!res.ok) {
+    let err = 'Login failed';
+    try { err = (await res.json()).error || err; } catch (e) { err = `Server Error (${res.status})`; }
+    throw new Error(err);
+  }
   const data: { user: User } & Tokens = await res.json();
   saveTokens(data);
   return data.user;
@@ -33,7 +41,11 @@ export async function requestOtp(phone: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone: phone.startsWith('+') ? phone : `+91${phone}` })
   });
-  if (!res.ok) throw new Error((await res.json()).error || 'OTP request failed');
+  if (!res.ok) {
+    let err = 'OTP request failed';
+    try { err = (await res.json()).error || err; } catch (e) { err = `Server Error (${res.status})`; }
+    throw new Error(err);
+  }
   return (await res.json()) as { requestId: string };
 }
 
@@ -43,7 +55,11 @@ export async function verifyOtp(requestId: string, code: string) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ requestId, code })
   });
-  if (!res.ok) throw new Error((await res.json()).error || 'OTP verification failed');
+  if (!res.ok) {
+    let err = 'OTP verification failed';
+    try { err = (await res.json()).error || err; } catch (e) { err = `Server Error (${res.status})`; }
+    throw new Error(err);
+  }
   const data: { user: User } & Tokens = await res.json();
   saveTokens(data);
   return data.user;

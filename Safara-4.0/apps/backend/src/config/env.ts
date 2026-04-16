@@ -7,7 +7,20 @@ const Env = z.object({
   MONGODB_URI: z.string(),
   ACCESS_TOKEN_SECRET: z.string(),
   REFRESH_TOKEN_SECRET: z.string(),
-  CORS_ORIGIN: z.string().default('http://localhost:5174')
+  CORS_ORIGIN: z.string().default('http://localhost:5174'),
+  AUTHORITY_API_URL: z.string().default('http://localhost:3001'),
+  AUTHORITY_API_KEY: z.string().optional(),
+  
+  // Twilio Configuration
+  TWILIO_ACCOUNT_SID: z.string().optional(),
+  TWILIO_AUTH_TOKEN: z.string().optional(),
+  TWILIO_PHONE_NUMBER: z.string().optional(),
+  
+  // Authority Contact Numbers (for SOS alerts)
+  AUTHORITY_PHONE_1: z.string().optional(),
+  AUTHORITY_PHONE_2: z.string().optional(),
+  AUTHORITY_PHONE_3: z.string().optional(),
+  SAFARA_SUPPORT_PHONE: z.string().optional(),
 });
 
 export const env = Env.parse(process.env);

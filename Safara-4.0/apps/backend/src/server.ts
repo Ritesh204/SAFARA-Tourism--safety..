@@ -109,6 +109,7 @@ import { env } from './config/env.js';
 import { buildApp } from './app.js';
 import { prisma } from './libs/prisma.js';
 import { Server as SocketIOServer } from 'socket.io';
+import { setIO } from './libs/socket.js';
 
 const start = async () => {
   await prisma.$connect();
@@ -121,6 +122,9 @@ const start = async () => {
     cors: { origin: '*', methods: ['GET', 'POST'] },
     transports: ['websocket', 'polling'],
   });
+
+  // Register globally so controllers can emit events
+  setIO(io);
 
   type LatLng = { lat: number; lng: number };
   type Zone = { id: string; name: string; type: 'circle'|'polygon'; coords?: LatLng[]; radius?: number; risk?: string };
@@ -204,6 +208,28 @@ activeTourists.set(socket.id, {
 socket.on("get-active-tourists", () => {
   socket.emit("active-tourist-list", Array.from(activeTourists.values()));
 });
+
+      // --- Store in Tourist Database ---
+      if (touristId) {
+        // Fast async update to database on live tracking
+        prisma.touristTrip.update({
+          where: { tid: touristId },
+          data: {
+            currentLocation: JSON.stringify({
+              lat: latitude,
+              lng: longitude,
+              source: data.ipLocationSource || 'gps',
+              city: data.ipCity || null,
+              region: data.ipRegion || null
+            }),
+            isCurrentlyTracking: true,
+            lastLocationUpdate: new Date(),
+          }
+        }).catch(err => {
+          // Ignore failures if trip ID doesn't exist during dev testing
+          // console.log("DB Trip Not Found:", touristId);
+        });
+      }
 
       // --- Geofence checks ---
       const here: LatLng = { lat: latitude, lng: longitude };

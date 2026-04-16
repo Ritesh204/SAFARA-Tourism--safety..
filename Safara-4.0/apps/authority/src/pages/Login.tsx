@@ -62,8 +62,8 @@ const Login = () => {
 
     // ✅ Store everything in one key
     localStorage.setItem('sentinelview_auth', JSON.stringify({
-      token: data.data.token,
-      user: data.data.user
+      token: data.access,
+      user: data.user
     }));
 
     setIsAuthenticated(true); // this will trigger <Navigate /> to dashboard

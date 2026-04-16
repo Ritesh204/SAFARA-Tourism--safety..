@@ -537,12 +537,45 @@ function startGlobalLiveTracking(getPersonal: () => any, getTourist: () => any) 
     console.log("🌍 Global tracking started");
   });
 
+  // IPStack Integration (Fallback & Initial Load)
+  fetch("https://api.ipstack.com/check?access_key=e052dd18b5f2f10293e52ce8145c9652")
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.latitude && data.longitude) {
+        console.log("📍 IPStack geolocation located:", data.city, data.country_name);
+        // Emit IPStack-based location instantly to Authority DB
+        const p = getPersonal();
+        const t = getTourist();
+        globalSocket?.emit("live-tourist-data", {
+          latitude: data.latitude,
+          longitude: data.longitude,
+          timestamp: new Date().toISOString(),
+          ipLocationSource: "ipstack",
+          ipCity: data.city,
+          ipRegion: data.region_name,
+          touristId: t?.tid || localStorage.getItem("current_tid"),
+          personalId: p?.pid_personal_id,
+          name: p?.pid_full_name,
+          phone: p?.pid_mobile,
+          email: p?.pid_email || t?.email,
+          nationality: p?.pid_nationality || data.country_name || "-",
+          destination: t?.trip?.destination || "-",
+          tripStart: t?.trip?.startDate || "-",
+          tripEnd: t?.trip?.endDate || "-",
+          status: t?.tid_status || "active",
+        });
+        
+        // Save to frontend global window so Map component can catch the starting point
+        (window as any).__IPSTACK_LATLNG = [data.latitude, data.longitude];
+      }
+    })
+    .catch(err => console.log("IPStack error:", err));
+
   if ("geolocation" in navigator) {
     globalGeoWatchId = navigator.geolocation.watchPosition(
       (pos) => {
         const p = getPersonal();
         const t = getTourist();
-console.log(t);
         globalSocket?.emit("live-tourist-data", {
           latitude: pos.coords.latitude,
           longitude: pos.coords.longitude,
@@ -560,7 +593,7 @@ console.log(t);
           status: t?.tid_status || "active",
         });
 
-        console.log("📡 location sent:", pos.coords.latitude, pos.coords.longitude);
+        console.log("📡 precise gps location sent:", pos.coords.latitude, pos.coords.longitude);
       },
       (err) => console.log("❌ Global geo error:", err),
       { enableHighAccuracy: true }
@@ -614,7 +647,8 @@ console.log( rec);
     );
 
     // --- Initialize Map ---
-    const map = L.map("map", { zoomControl: true }).setView([20.5937, 78.9629], 5);
+    const initialCenter = (window as any).__IPSTACK_LATLNG || [20.5937, 78.9629];
+    const map = L.map("map", { zoomControl: true }).setView(initialCenter, 5);
     mapRef.current = map;
 
     const baseLayers = {

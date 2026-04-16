@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env
+*.log
+
+
+Safara-4.0/node_modules/
+Safara-4.0/apps/backend/node_modules/
+Safara-4.0/apps/frontend/node_modules/
+Safara-4.0/apps/chatbot/node_modules/
+
+
+git rm -r --cached Safara-4.0/node_modules
+git rm -r --cached Safara-4.0/apps/backend/node_modules
+git rm -r --cached Safara-4.0/apps/frontend/node_modules
+git rm -r --cached Safara-4.0/apps/chatbot/node_modules

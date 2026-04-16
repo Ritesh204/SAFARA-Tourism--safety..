@@ -14,6 +14,8 @@ const Env = z.object({
   CLOUDINARY_API_KEY:     z.string().optional(),
   CLOUDINARY_API_SECRET:  z.string().optional(),
   GEMINI_API_KEY:         z.string().optional(),
+  AUTHORITY_API_URL:      z.string().default('http://localhost:3001'),
+  AUTHORITY_API_KEY:      z.string().optional(),
 });
 
 export const env = Env.parse(process.env);

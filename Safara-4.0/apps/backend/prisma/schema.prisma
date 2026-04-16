@@ -1,5 +1,5 @@
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
   engineType = "binary"
 }
 
@@ -16,10 +16,14 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sessions             Session[]
-  trips                TouristTrip[]
-  docs                 UserDoc[]
+  sessions               Session[]
+  trips                  TouristTrip[]
+  docs                   UserDoc[]
   personalIdApplications PersonalIdApplication[]
+  emergencyContacts      EmergencyContact[]
+  offlineMaps            OfflineMapRegion[]
+  safetySettings         SafetySettings?
+  sosEmergencies         SOSEmergency[]
 }
 
 model Session {
@@ -41,51 +45,36 @@ model OtpRequest {
 }
 
 model PersonalIdApplication {
-  id               String            @id @default(uuid())
+  id               String   @id @default(uuid())
   userId           String?
-  user             User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user             User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   fullName         String
   mobile           String
   email            String
-  mobileVerified   Boolean           @default(false)
-  emailVerified    Boolean           @default(false)
-  documentVerified Boolean           @default(false)
-  status           String            @default("PENDING_VERIFICATION")
+  mobileVerified   Boolean  @default(false)
+  emailVerified    Boolean  @default(false)
+  documentVerified Boolean  @default(false)
+  status           String   @default("PENDING_VERIFICATION")
+  documentType     String? // e.g., Passport, Aadhaar, Driving License
+  documentNumber   String?  @unique
+  nationality      String?
   aadhaarHash      String?
   dob              String?
-  personalId       String?           @unique
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  personalId       String?  @unique
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
   trips TouristTrip[]
 }
 
-model TouristTrip {
-  tid          String                @id @unique
-  userId       String
-  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  holderPid    String
-  personalId   PersonalIdApplication @relation(fields: [holderPid], references: [id], onDelete: Restrict)
-  travelerType String                @default("INDIAN")
-  startDate    DateTime
-  endDate      DateTime
-  destination  String?
-  status       String                @default("SCHEDULED")
-  itinerary    String?
-  agencyId     String?
-  homeCity     String?
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
-}
-
 model CommunityAlert {
-  id          String   @id @default(uuid())
-  title       String
-  content     String
-  category    String   // 'news', 'alert', 'event'
-  severity    String?  // 'low', 'high', 'critical'
-  location    String?
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String // 'news', 'alert', 'event'
+  severity  String? // 'low', 'high', 'critical'
+  location  String?
+  createdAt DateTime @default(now())
 }
 
 model Feedback {
@@ -109,4 +98,189 @@ model UserDoc {
   folder      String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model EmergencyContact {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  phone       String
+  relation    String   @default("Family")
+  isActive    Boolean  @default(true)
+  notifyOnSos Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model SafetySettings {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  voiceActivation   Boolean  @default(true)
+  shareLiveLocation Boolean  @default(false)
+  emergencyAlerts   Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model OfflineMapRegion {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  regionName   String
+  sizeMB       Float
+  downloadedAt DateTime @default(now())
+}
+
+// ============ SOS/Emergency & Authority Sync Tables ============
+
+model SOSEmergency {
+  id     String       @id @default(uuid())
+  userId String
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId String?
+  trip   TouristTrip? @relation(fields: [tripId], references: [tid], onDelete: SetNull)
+
+  // Location & Contact Info
+  locationLat      Float?
+  locationLng      Float?
+  locationAccuracy Float?
+  userPhone        String
+  userEmail        String?
+
+  // SOS Details
+  description String?
+  sosType     String  @default("MANUAL") // MANUAL, VOICE, AUTO_DETECTION
+  severity    String  @default("HIGH") // LOW, MEDIUM, HIGH, CRITICAL
+
+  // Media
+  audioRecordingUrl String?
+  audioTranscript   String? // Voice-to-text transcription for VOICE SOS
+  audioBase64       String? // Temporary storage
+  photoUrls         String? // JSON array
+  photoBase64Array  String? // Temporary storage
+
+  // Status & Timeline
+  status      String    @default("ACTIVE") // ACTIVE, ESCALATED, RESOLVED, DISMISSED
+  createdAt   DateTime  @default(now())
+  escalatedAt DateTime?
+  resolvedAt  DateTime?
+
+  // Authority Sync
+  syncedToAuthority   Boolean   @default(false)
+  authorityIncidentId String? // Reference to incident in authority DB
+  lastSyncedAt        DateTime?
+
+  // Emergency Contacts Notified
+  emergencyContactsNotified String? // JSON array of contact IDs
+
+  sosResponses SOSResponse[]
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SOSResponse {
+  id    String       @id @default(uuid())
+  sosId String
+  sos   SOSEmergency @relation(fields: [sosId], references: [id], onDelete: Cascade)
+
+  responderType  String // "AUTHORITY", "EMERGENCY_CONTACT", "AGENCY", "COMMUNITY"
+  responderId    String?
+  responderName  String?
+  responderPhone String?
+
+  actionTaken String? // Description of action taken
+  status      String  @default("ACKNOWLEDGED") // ACKNOWLEDGED, RESPONDED, COMPLETED
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sosId])
+}
+
+model TripActivityLog {
+  id     String      @id @default(uuid())
+  tripId String
+  trip   TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+
+  eventType String // "TRIP_STARTED", "LOCATION_UPDATE", "ZONE_ENTRY", "ZONE_EXIT", "TRIP_ENDED"
+  location  String? // JSON {lat, lng}
+  details   String? // Additional event details
+
+  createdAt DateTime @default(now())
+
+  @@index([tripId])
+  @@index([createdAt])
+}
+
+model DataSyncLog {
+  id         String @id @default(uuid())
+  entityType String // "PID", "TRIP", "SOS", "ACTIVITY"
+  entityId   String
+  syncType   String // "CREATE", "UPDATE", "DELETE"
+
+  touristDBId   String? // ID in tourist database
+  authorityDBId String? // ID in authority database
+
+  status       String  @default("PENDING") // PENDING, COMPLETED, FAILED
+  errorMessage String?
+
+  payload  String? // JSON payload sent
+  response String? // JSON response received
+
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+  retryCount  Int       @default(0)
+
+  @@index([entityType])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ============ Extension: Trip tracking ============
+model TouristTrip {
+  tid        String                @id @unique
+  userId     String
+  user       User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  holderPid  String
+  personalId PersonalIdApplication @relation(fields: [holderPid], references: [id], onDelete: Restrict)
+
+  // Core Trip Info
+  travelerType   String   @default("INDIAN")
+  startDate      DateTime
+  endDate        DateTime
+  title          String?
+  destination    String?
+  budget         Float?
+  groupSize      String?  @default("Solo (1 person)")
+  travelPace     String?  @default("Moderate")
+  budgetRange    String?  @default("Mid-Range")
+  safetyPriority String?  @default("High")
+  status         String   @default("SCHEDULED") // SCHEDULED, ACTIVE, COMPLETED, CANCELLED
+  itinerary      String?
+  agencyId       String?
+  homeCity       String?
+
+  // Authority Sync
+  syncedToAuthority Boolean   @default(false)
+  authorityTripId   String? // Reference to trip record in authority DB
+  lastSyncedAt      DateTime?
+
+  // Real-time Tracking (during active trip)
+  currentLocation     String? // JSON {lat, lng, timestamp}
+  isCurrentlyTracking Boolean   @default(false)
+  lastLocationUpdate  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sosEmergencies SOSEmergency[]
+  activityLog    TripActivityLog[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
 }

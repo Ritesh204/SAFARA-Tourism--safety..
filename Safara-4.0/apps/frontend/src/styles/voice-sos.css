@@ -1,0 +1,233 @@
+/* Voice SOS Component Styles */
+.voice-sos-container {
+  width: 100%;
+  max-width: 400px;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Alert - SOS Triggered */
+.voice-sos-alert {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(239, 68, 68, 0.4);
+  text-align: center;
+  animation: voiceSosPulse 1s ease-in-out infinite;
+}
+
+.voice-sos-alert.voice-sos-triggered {
+  animation: voiceSosPulse 0.8s ease-in-out infinite;
+}
+
+.voice-sos-alert-content h2 {
+  margin: 0.5rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.voice-sos-alert-content p {
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.voice-sos-location {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.5rem;
+  border-radius: 8px;
+  margin: 0.75rem 0 !important;
+  font-size: 0.85rem;
+}
+
+.voice-sos-subtitle {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.voice-sos-alert-icon {
+  color: #fbbf24;
+  animation: voiceSosShake 0.6s ease-in-out infinite;
+}
+
+/* Listening Panel */
+.voice-sos-panel {
+  background: linear-gradient(135deg, #1f2937, #111827);
+  border: 2px solid #3f3f46;
+  color: white;
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  transition: all 0.3s ease;
+}
+
+.voice-sos-panel.listening {
+  border-color: #3b82f6;
+  box-shadow: 0 12px 40px rgba(59, 130, 246, 0.3);
+  background: linear-gradient(135deg, #1e3a8a, #0f172a);
+}
+
+.voice-sos-content h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.voice-sos-instruction {
+  color: #a0aec0;
+  font-size: 0.9rem;
+  margin: 0 0 1.5rem;
+}
+
+/* Mic Status */
+.voice-sos-status {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.voice-sos-mic-btn {
+  background: #3f3f46;
+  border: 2px solid #52525b;
+  color: white;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.voice-sos-mic-btn:hover {
+  background: #52525b;
+  transform: scale(1.05);
+}
+
+.voice-sos-mic-btn.listening {
+  background: #3b82f6;
+  border-color: #60a5fa;
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+  animation: voiceSosPulseMic 1.5s ease-in-out infinite;
+}
+
+.voice-sos-status-text {
+  flex: 1;
+}
+
+.voice-sos-status-label {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fbbf24;
+}
+
+.voice-sos-transcript {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #d1d5db;
+  font-style: italic;
+  word-break: break-word;
+}
+
+/* Manual Emergency Button */
+.voice-sos-emergency-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  border: none;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+}
+
+.voice-sos-emergency-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 25px rgba(239, 68, 68, 0.5);
+}
+
+.voice-sos-emergency-btn:active {
+  transform: scale(0.98);
+}
+
+/* Error Message */
+.voice-sos-error {
+  color: #fca5a5;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 3px solid #ef4444;
+  border-radius: 4px;
+}
+
+/* Animations */
+@keyframes voiceSosPulse {
+  0%, 100% {
+    box-shadow: 0 20px 60px rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 20px 80px rgba(239, 68, 68, 0.6);
+  }
+}
+
+@keyframes voiceSosPulseMic {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.9);
+  }
+}
+
+@keyframes voiceSosShake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-5deg);
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .voice-sos-container {
+    top: auto;
+    right: 10px;
+    bottom: 80px;
+    left: 10px;
+    max-width: none;
+  }
+
+  .voice-sos-panel {
+    padding: 1rem;
+  }
+
+  .voice-sos-alert {
+    padding: 1.5rem;
+  }
+
+  .voice-sos-mic-btn {
+    width: 70px;
+    height: 70px;
+  }
+
+  .voice-sos-content h3 {
+    font-size: 1.1rem;
+  }
+}

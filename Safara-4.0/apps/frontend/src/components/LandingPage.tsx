@@ -4,7 +4,9 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import '@/styles/landing.css';
 import { loginEmail, signup, requestOtp, verifyOtp } from '@/lib/auth';
 import { translateText } from "../utils/translate";
-
+import { GoogleLogin } from '@react-oauth/google';
+import { jwtDecode } from "jwt-decode";
+import { useLocation } from 'wouter';
 // ─── Types ─────────────────────────────────────────────────────────────────
 interface LandingPageProps {
   onLogin: (id: string, accessToken?: string) => void;
@@ -124,6 +126,8 @@ type FeatureSection =
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function LandingPage({ onLogin, onGuestMode }: LandingPageProps) {
+  const [, navigate] = useLocation();
+
   // ── UI state ────────────────────────────────────────────────────────────
   const [isLight, setIsLight] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -262,12 +266,7 @@ const communityFeatures = [
   }, [chatMsgs]);
 
   // ── Auth helpers ──────────────────────────────────────────────────────────
-  const openAuthModal = (mode: AuthMode = 'login') => {
-    setAuthMode(mode); setAuthStep('choose');
-    setAuthError(''); setAuthSuccess('');
-    setAuthEmail(''); setAuthPass(''); setAuthPhone(''); setAuthOtp('');
-    setShowAuth(true);
-  };
+  const openAuthModal = (mode: AuthMode = 'login') => { navigate(`/${mode}`); };
 
   const closeAuth = () => { setShowAuth(false); setAuthError(''); setAuthSuccess(''); };
 
@@ -305,6 +304,25 @@ const communityFeatures = [
       onLogin(user.phone || user.email || authPhone);
     } catch (e: any) { setAuthError(e.message || 'Invalid OTP.'); }
     finally { setAuthLoading(false); }
+  };
+
+  const handleGoogleSuccess = (credentialResponse: any) => {
+    if (!credentialResponse.credential) {
+      setAuthError('Google sign in failed (no credential)');
+      return;
+    }
+    try {
+      const decoded: any = jwtDecode(credentialResponse.credential);
+      const email = decoded.email;
+      if (email) {
+        onLogin(email);
+        closeAuth();
+      } else {
+        setAuthError('Could not retrieve email from Google');
+      }
+    } catch (e) {
+      setAuthError('Google sign-in error');
+    }
   };
 
   // ── Chat handler ──────────────────────────────────────────────────────────
@@ -380,7 +398,7 @@ const communityFeatures = [
       </div>
 
       {/* ── Auth Modal ────────────────────────────────────────────────── */}
-      {showAuth && (
+      {false && (
         <div className="lp-auth-overlay" onClick={e => { if (e.target === e.currentTarget) closeAuth(); }}>
           <div className="lp-auth-box">
             <button className="lp-auth-close" onClick={closeAuth} aria-label="Close">✕</button>
@@ -420,6 +438,13 @@ const communityFeatures = [
                 </button>
 
                 <div className="lp-auth-divider">or</div>
+
+                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+                  <GoogleLogin 
+                    onSuccess={handleGoogleSuccess} 
+                    onError={() => setAuthError('Google Login Failed')} 
+                  />
+                </div>
 
                 <button className="lp-auth-btn-outline"
                   onClick={() => { setAuthStep('phone'); setAuthError(''); setAuthSuccess(''); }}>
@@ -480,10 +505,12 @@ const communityFeatures = [
 
       {/* ── Sidebar Nav ───────────────────────────────────────────────── */}
       <header className="lp-header" id="lp-top">
-        <nav className="lp-container lp-nav">
-          <button className="lp-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            Safara
-          </button>
+        <nav className="lp-nav">
+          <div className="lp-nav-left">
+            <button className="lp-logo" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+              Safara
+            </button>
+          </div>
 
           <button className="lp-menu-btn" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu">☰</button>
 
@@ -499,18 +526,18 @@ const communityFeatures = [
                 <a href={l.href} onClick={() => setMenuOpen(false)}>{l.label}</a>
               </li>
             ))}
-            <li>
-              <button className="lp-nav-link-btn lp-btn lp-primary"
-                style={{ padding: '0.5rem 1rem', fontSize: '0.88rem' }}
-                onClick={() => { setMenuOpen(false); openAuthModal('login'); }}>
-                Sign In
-              </button>
-            </li>
           </ul>
 
-          <button className="lp-theme-toggle" onClick={() => setIsLight(!isLight)} aria-label="Toggle theme">
-            {isLight ? '🌙' : '☀️'}
-          </button>
+          <div className="lp-nav-right">
+            <button className="lp-theme-toggle" onClick={() => setIsLight(!isLight)} aria-label="Toggle theme" title={isLight ? 'Dark mode' : 'Light mode'}>
+              {isLight ? '🌙' : '☀️'}
+            </button>
+            <button className="lp-nav-link-btn lp-btn lp-primary"
+              style={{ padding: '0.5rem 1.2rem', fontSize: '0.88rem', whiteSpace: 'nowrap' }}
+              onClick={() => { setMenuOpen(false); openAuthModal('login'); }}>
+              Sign In
+            </button>
+          </div>
         </nav>
 
         {/* ── Hero ────────────────────────────────────────────────────── */}
@@ -983,5 +1010,3 @@ const communityFeatures = [
   );
   
 }
-
-export default LandingPage;

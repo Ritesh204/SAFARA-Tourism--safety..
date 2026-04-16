@@ -9,12 +9,21 @@ import { env } from './config/env.js';
 import { router as api } from './routes/index.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { router } from './modules/tourist/tourist.routes.js';
+import { initializeDataSyncService } from './libs/dataSync.service.js';
 
 import { fileURLToPath } from 'url';
 
 
 export const buildApp = () => {
   const app = express();
+  
+  // Initialize DataSync Service
+  initializeDataSyncService({
+    baseUrl: env.AUTHORITY_API_URL || 'http://localhost:3001',
+    apiKey: env.AUTHORITY_API_KEY || 'dev-api-key',
+    timeout: 30000,
+  });
+  
   app.set('trust proxy', true);
  // app.use(cors({ origin: env.CORS_ORIGIN, credentials: true }));
   app.use(cors({
