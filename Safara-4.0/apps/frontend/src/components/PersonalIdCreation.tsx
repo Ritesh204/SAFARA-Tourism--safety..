@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Shield, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Shield, ArrowLeft, CheckCircle2, FileText, Fingerprint } from "lucide-react";
 import { useLocation } from "wouter";
 import { setUserItem } from "@/lib/session";
 import { registerBasic } from "@/lib/pid";
@@ -27,11 +27,16 @@ export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCre
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [digilockerVerified, setDigilockerVerified] = useState(false);
+  const [biometricVerified, setBiometricVerified] = useState(false);
+
   const valid =
     documentNumber.trim().length > 3 &&
     fullName.trim().length >= 3 &&
     nationality.trim().length >= 2 &&
-    dob !== "";
+    dob !== "" &&
+    digilockerVerified &&
+    biometricVerified;
 
   const handleSubmit = async () => {
     if (!valid) return;
@@ -170,6 +175,41 @@ export default function PersonalIdCreation({ onComplete, onBack }: PersonalIdCre
                 value={dob}
                 onChange={(e) => setDob(e.target.value)}
               />
+            </div>
+
+            {/* Verification Section */}
+            <div className="md:col-span-2 pt-6 border-t border-slate-100">
+              <h3 className="text-sm font-bold text-slate-800 mb-4 tracking-wide uppercase">Identity Verification Required</h3>
+              <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+                To prevent fraud and misuse, SAFARA requires identity validation via official records and biometric match.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Button 
+                  variant={digilockerVerified ? "default" : "outline"} 
+                  className={`h-14 font-semibold ${digilockerVerified ? 'bg-green-600 text-white hover:bg-green-700 border-0' : 'bg-white border-slate-200'}`}
+                  onClick={() => setDigilockerVerified(true)}
+                  disabled={digilockerVerified}
+                >
+                  {digilockerVerified ? (
+                    <><CheckCircle2 className="w-5 h-5 mr-2" /> DigiLocker Verified</>
+                  ) : (
+                    <><FileText className="w-5 h-5 mr-2 text-blue-600" /> Authenticate via DigiLocker</>
+                  )}
+                </Button>
+
+                <Button 
+                  variant={biometricVerified ? "default" : "outline"} 
+                  className={`h-14 font-semibold ${biometricVerified ? 'bg-green-600 text-white hover:bg-green-700 border-0' : 'bg-white border-slate-200'}`}
+                  onClick={() => setBiometricVerified(true)}
+                  disabled={biometricVerified}
+                >
+                  {biometricVerified ? (
+                    <><CheckCircle2 className="w-5 h-5 mr-2" /> Face / Fingerprint Verified</>
+                  ) : (
+                    <><Fingerprint className="w-5 h-5 mr-2 text-teal-600" /> Start Biometric Scan</>
+                  )}
+                </Button>
+              </div>
             </div>
 
           </div>

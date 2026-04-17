@@ -7,6 +7,7 @@ import { translateText } from "../utils/translate";
 import { GoogleLogin } from '@react-oauth/google';
 import { jwtDecode } from "jwt-decode";
 import { useLocation } from 'wouter';
+import { useFeatureSync } from '@/hooks/useFeatureSync';
 // ─── Types ─────────────────────────────────────────────────────────────────
 interface LandingPageProps {
   onLogin: (id: string, accessToken?: string) => void;
@@ -127,6 +128,7 @@ type FeatureSection =
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function LandingPage({ onLogin, onGuestMode }: LandingPageProps) {
   const [, navigate] = useLocation();
+  const featureSync = useFeatureSync();
 
   // ── UI state ────────────────────────────────────────────────────────────
   const [isLight, setIsLight] = useState(false);
@@ -169,33 +171,130 @@ export default function LandingPage({ onLogin, onGuestMode }: LandingPageProps) 
   ];
 
   const [featureSearch, setFeatureSearch] = useState("");
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
+  const [featureModalOpen, setFeatureModalOpen] = useState(false);
 
 const itineraryFeatures = [
-  { name: "Trip Planner", icon: "🧭" },
-  { name: "Reviews", icon: "⭐" },
-  { name: "Itinerary View", icon: "📍" },
-  { name: "Recommendations", icon: "💡" },
-  { name: "Rating", icon: "🏆" },
-  { name: "Budget Analysis", icon: "💰" },
-  { name: "Browse Agencies", icon: "🏢" },
-  { name: "Feedback", icon: "📝" },
+  { 
+    name: "Trip Planner", 
+    icon: "🧭",
+    desc: "Create and customize day-by-day itineraries with AI suggestions, local insights, and smart scheduling.",
+    details: "Plan your perfect trip with intelligent recommendations based on your interests, budget, and travel style."
+  },
+  { 
+    name: "Reviews", 
+    icon: "⭐",
+    desc: "Read authentic reviews from fellow travelers and share your experiences at destinations.",
+    details: "Discover real traveler insights, ratings, and recommendations for accommodations, restaurants, and attractions."
+  },
+  { 
+    name: "Itinerary View", 
+    icon: "📍",
+    desc: "Visualize your entire trip with an interactive timeline showing all activities and logistics.",
+    details: "See your trip organized by day with activities, meals, accommodation, and travel times clearly mapped out."
+  },
+  { 
+    name: "Recommendations", 
+    icon: "💡",
+    desc: "Get AI-powered suggestions for attractions, restaurants, hotels, and activities tailored to your preferences.",
+    details: "Discover hidden gems and popular spots recommended by AI based on your travel style and budget."
+  },
+  { 
+    name: "Rating", 
+    icon: "🏆",
+    desc: "Rate your experiences and help other travelers make informed decisions.",
+    details: "Share your feedback on accommodations, food, attractions, and services to build our community database."
+  },
+  { 
+    name: "Budget Analysis", 
+    icon: "💰",
+    desc: "Track expenses by category and analyze spending patterns to stay within budget.",
+    details: "Get detailed insights into your trip expenses with recommendations for saving money on future travels."
+  },
+  { 
+    name: "Browse Agencies", 
+    icon: "🏢",
+    desc: "Explore verified travel agencies offering curated packages and personalized travel services.",
+    details: "Connect with professional travel agencies offering adventure, luxury, budget, or cultural experiences."
+  },
+  { 
+    name: "Feedback", 
+    icon: "📝",
+    desc: "Send us your suggestions and reports to help us improve your experience.",
+    details: "Share feedback, suggestions, or bug reports to help us make Safara better for all travelers."
+  },
 ];
 
 const safetyFeatures = [
-  { name: "SOS (Voice SOS)", icon: "🚨" },
-  { name: "Emergency Contacts", icon: "📞" },
-  { name: "Medical Info", icon: "🩺" },
-  { name: "Live Tracking", icon: "📡" },
-  { name: "Offline Maps", icon: "🗺️" },
-  { name: "Report a New Incident", icon: "⚠️" },
-  { name: "Risk Zones", icon: "🔴" },
+  { 
+    name: "SOS (Voice SOS)", 
+    icon: "🚨",
+    desc: "Emergency alert system that sends SOS with location to authorities and contacts.",
+    details: "Activate emergency SOS with voice command to instantly alert authorities and family."
+  },
+  { 
+    name: "Emergency Contacts", 
+    icon: "📞",
+    desc: "Manage trusted contacts who receive immediate alerts during emergencies.",
+    details: "Add family and friends who will be notified immediately when you activate emergency SOS."
+  },
+  { 
+    name: "Medical Info", 
+    icon: "🩺",
+    desc: "Store critical medical information accessible to emergency responders.",
+    details: "Save your blood type, allergies, medications, and emergency medical contacts."
+  },
+  { 
+    name: "Live Tracking", 
+    icon: "📡",
+    desc: "Share your real-time location with trusted family members during your trip.",
+    details: "Enable live location sharing to keep loved ones updated on your whereabouts."
+  },
+  { 
+    name: "Offline Maps", 
+    icon: "🗺️",
+    desc: "Download maps for offline use in areas with poor internet connectivity.",
+    details: "Download detailed maps of your destination to navigate without internet access."
+  },
+  { 
+    name: "Report a New Incident", 
+    icon: "⚠️",
+    desc: "Report safety issues, scams, or incidents to help other travelers and authorities.",
+    details: "Report incidents with location and details to warn other travelers and authorities."
+  },
+  { 
+    name: "Risk Zones", 
+    icon: "🔴",
+    desc: "View real-time heat maps showing areas with reported safety concerns.",
+    details: "See crowdsourced safety data highlighting areas with reported incidents or concerns."
+  },
 ];
 
 const communityFeatures = [
-  { name: "Post", icon: "📸" },
-  { name: "Connect with Tourists", icon: "🌍" },
-  { name: "Travel Agents", icon: "🤝" },
-  { name: "Travel Agencies", icon: "🏨" },
+  { 
+    name: "Post", 
+    icon: "📸",
+    desc: "Share travel photos, stories, and tips with the Safara community.",
+    details: "Upload photos, write about your experiences, and connect with fellow travelers."
+  },
+  { 
+    name: "Connect with Tourists", 
+    icon: "🌍",
+    desc: "Find and connect with other travelers for group activities and experiences.",
+    details: "Meet like-minded travelers to share experiences, split costs, or join group activities."
+  },
+  { 
+    name: "Travel Agents", 
+    icon: "🤝",
+    desc: "Connect with professional travel agents for personalized planning and booking.",
+    details: "Work with verified travel agents who can customize experiences based on your needs."
+  },
+  { 
+    name: "Travel Agencies", 
+    icon: "🏨",
+    desc: "Browse and book packages from verified travel agencies across India.",
+    details: "Discover and book curated travel packages from trusted travel agencies nationwide."
+  },
 ];
 
   // ── Destination finder ───────────────────────────────────────────────────
@@ -640,13 +739,23 @@ const communityFeatures = [
     {/* Itinerary */}
     {activeSection === "Itinerary Planning" &&
       itineraryFeatures.map((f, i) => (
-        <article key={f.name} className="lp-feature enhanced-card">
+        <article 
+          key={f.name} 
+          className="lp-feature enhanced-card" 
+          style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
+          onClick={() => {
+            const userId = localStorage.getItem('current_tid') || 'guest';
+            featureSync.trackFeatureView(f.name, userId);
+            setSelectedFeature(JSON.stringify(f));
+            setFeatureModalOpen(true);
+          }}
+        >
           <div className="lp-feature-top">
             <span className="lp-feature-emoji">{f.icon}</span>
           </div>
           <h4 className="lp-feature-title">{f.name}</h4>
           <p className="lp-feature-desc">
-            Smart feature designed to enhance your travel experience.
+            {f.desc}
           </p>
         </article>
       ))}
@@ -654,13 +763,23 @@ const communityFeatures = [
     {/* Safety */}
     {activeSection === "Safety Center" &&
       safetyFeatures.map((f, i) => (
-        <article key={f.name} className="lp-feature enhanced-card">
+        <article 
+          key={f.name} 
+          className="lp-feature enhanced-card"
+          style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
+          onClick={() => {
+            const userId = localStorage.getItem('current_tid') || 'guest';
+            featureSync.trackFeatureView(f.name, userId);
+            setSelectedFeature(JSON.stringify(f));
+            setFeatureModalOpen(true);
+          }}
+        >
           <div className="lp-feature-top">
             <span className="lp-feature-emoji">{f.icon}</span>
           </div>
           <h4 className="lp-feature-title">{f.name}</h4>
           <p className="lp-feature-desc">
-            Safety-focused feature to protect travelers in real time.
+            {f.desc}
           </p>
         </article>
       ))}
@@ -668,13 +787,23 @@ const communityFeatures = [
     {/* Community */}
     {activeSection === "Community" &&
       communityFeatures.map((f, i) => (
-        <article key={f.name} className="lp-feature enhanced-card">
+        <article 
+          key={f.name} 
+          className="lp-feature enhanced-card"
+          style={{ cursor: 'pointer', transition: 'all 0.3s ease' }}
+          onClick={() => {
+            const userId = localStorage.getItem('current_tid') || 'guest';
+            featureSync.trackFeatureView(f.name, userId);
+            setSelectedFeature(JSON.stringify(f));
+            setFeatureModalOpen(true);
+          }}
+        >
           <div className="lp-feature-top">
             <span className="lp-feature-emoji">{f.icon}</span>
           </div>
           <h4 className="lp-feature-title">{f.name}</h4>
           <p className="lp-feature-desc">
-            Connect, share, and explore with the travel community.
+            {f.desc}
           </p>
         </article>
       ))}
@@ -979,6 +1108,113 @@ const communityFeatures = [
           </div>
         </section>
       </main>
+
+      {/* ── Feature Detail Modal ──────────────────────────────────────── */}
+      {featureModalOpen && selectedFeature && (
+        <div 
+          style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 1000,
+            backdropFilter: 'blur(4px)'
+          }}
+          onClick={() => setFeatureModalOpen(false)}
+        >
+          <div 
+            style={{
+              backgroundColor: 'var(--lp-surface)',
+              borderRadius: '12px',
+              padding: '2rem',
+              maxWidth: '500px',
+              width: '90%',
+              maxHeight: '80vh',
+              overflowY: 'auto',
+              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3)',
+              border: '1px solid var(--lp-border)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {(() => {
+              try {
+                const feature = JSON.parse(selectedFeature);
+                return (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '1.5rem' }}>
+                      <div>
+                        <span style={{ fontSize: '3rem', display: 'block', marginBottom: '0.5rem' }}>
+                          {feature.icon}
+                        </span>
+                        <h2 style={{ margin: 0, color: 'var(--lp-text)', fontSize: '1.75rem' }}>
+                          {feature.name}
+                        </h2>
+                      </div>
+                      <button 
+                        onClick={() => setFeatureModalOpen(false)}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          fontSize: '1.5rem',
+                          cursor: 'pointer',
+                          color: 'var(--lp-muted)'
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <h3 style={{ color: 'var(--lp-text)', marginTop: 0, marginBottom: '0.5rem' }}>
+                        Overview
+                      </h3>
+                      <p style={{ color: 'var(--lp-text)', lineHeight: 1.6, margin: 0 }}>
+                        {feature.desc}
+                      </p>
+                    </div>
+
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <h3 style={{ color: 'var(--lp-text)', marginTop: 0, marginBottom: '0.5rem' }}>
+                        Details
+                      </h3>
+                      <p style={{ color: 'var(--lp-text)', lineHeight: 1.6, margin: 0 }}>
+                        {feature.details}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.75rem' }}>
+                      <button 
+                        className="lp-btn lp-primary"
+                        onClick={() => {
+                          openAuthModal('signup');
+                          setFeatureModalOpen(false);
+                        }}
+                        style={{ flex: 1 }}
+                      >
+                        Get Started
+                      </button>
+                      <button 
+                        className="lp-btn lp-ghost"
+                        onClick={() => setFeatureModalOpen(false)}
+                        style={{ flex: 1 }}
+                      >
+                        Close
+                      </button>
+                    </div>
+                  </>
+                );
+              } catch (e) {
+                return <p>Error loading feature details</p>;
+              }
+            })()}
+          </div>
+        </div>
+      )}
 
       {/* ── Footer ───────────────────────────────────────────────────────── */}
       <footer className="lp-footer">

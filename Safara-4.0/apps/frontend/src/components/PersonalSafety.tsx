@@ -59,8 +59,7 @@ export default function PersonalSafety({ isGuest = false, userPhone, onBack }: P
     { id: 'Offline Maps', icon: <Map className="w-4 h-4" /> },
     { id: 'Report Incident', icon: <AlertTriangle className="w-4 h-4" /> },
     { id: 'Risk Zones', icon: <AlertTriangle className="w-4 h-4" /> },
-    { id: 'Family Circle', icon: <Users className="w-4 h-4" /> },
-    { id: 'Contacts', icon: <Phone className="w-4 h-4" /> }
+    { id: 'Family Circle', icon: <Users className="w-4 h-4" /> }
   ];
 
   const regionsData = {
@@ -113,7 +112,6 @@ export default function PersonalSafety({ isGuest = false, userPhone, onBack }: P
             else if (tab.id === 'Report Incident') tabColorCls = 'text-white border-red-600 bg-red-600';
             else if (tab.id === 'Risk Zones') tabColorCls = 'text-white border-red-600 bg-red-600';
             else if (tab.id === 'Family Circle') tabColorCls = 'text-white border-red-600 bg-red-600';
-            else if (tab.id === 'Contacts') tabColorCls = 'text-white border-red-600 bg-red-600';
             else tabColorCls = 'text-blue-500 border-blue-500 bg-blue-50';
           }
 
@@ -124,7 +122,6 @@ export default function PersonalSafety({ isGuest = false, userPhone, onBack }: P
           else if (tab.id === 'Report Incident') inactiveCol = 'text-orange-600';
           else if (tab.id === 'Risk Zones') inactiveCol = 'text-amber-500';
           else if (tab.id === 'Family Circle') inactiveCol = 'text-purple-500';
-          else if (tab.id === 'Contacts') inactiveCol = 'text-green-600';
           else if (tab.id === 'Monitoring') inactiveCol = 'text-blue-500';
           else if (tab.id === 'AI Assistant') inactiveCol = 'text-fuchsia-500';
 
@@ -546,36 +543,7 @@ export default function PersonalSafety({ isGuest = false, userPhone, onBack }: P
           <FamilyCirclePanel />
         )}
 
-        {/* 6. CONTACTS */}
-        {activeTab === 'Contacts' && (
-          <div className="animate-in fade-in duration-200">
-            <Card className="p-6 min-h-[500px] flex flex-col border-slate-200 shadow-sm">
-              <div className="flex items-center justify-between">
-                <h3 className="font-bold text-slate-800 flex items-center gap-2 text-base">
-                  <Phone className="w-5 h-5 text-green-600"/> Emergency Contacts
-                </h3>
-                <Button className="bg-[#16a34a] hover:bg-green-700 text-white gap-2 h-9 px-4 font-bold shadow-sm shadow-green-200/50 rounded-lg">
-                  <Plus className="w-4 h-4 -mr-0.5"/> Add Contact
-                </Button>
-              </div>
-
-              <div className="flex-1 flex flex-col items-center justify-center pb-12">
-                <div className="mb-4">
-                  <UserPlus className="w-16 h-16 text-slate-300 stroke-[1.5]" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-700 mb-2">No Emergency Contacts</h3>
-                <p className="text-sm font-medium text-slate-500 mb-8 max-w-[280px] text-center leading-relaxed">
-                  Add trusted contacts for emergency situations
-                </p>
-                <Button className="bg-[#16a34a] hover:bg-green-700 text-white shadow-md shadow-green-200/50 px-8 h-11 font-bold rounded-xl active:scale-95 transition-all">
-                  Add Your First Contact
-                </Button>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* 7. AI ASSISTANT */}
+        {/* 6. AI ASSISTANT */}
         {activeTab === 'AI Assistant' && (
           <div className="animate-in fade-in duration-200">
             <Card className="flex flex-col border-slate-200 shadow-sm overflow-hidden min-h-[500px]">

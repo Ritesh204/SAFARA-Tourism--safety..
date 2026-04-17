@@ -4,9 +4,8 @@ import { z } from 'zod';
 const Env = z.object({
   NODE_ENV: z.enum(['development','test','production']).default('development'),
   PORT: z.coerce.number().default(3000),
-  MONGODB_URI: z.string(),
-  ACCESS_TOKEN_SECRET: z.string(),
-  REFRESH_TOKEN_SECRET: z.string(),
+  ACCESS_TOKEN_SECRET: z.string().default('safara_access_dev_secret_32chars!!'),
+  REFRESH_TOKEN_SECRET: z.string().default('safara_refresh_dev_secret_32chars!'),
   CORS_ORIGIN: z.string().default('http://localhost:5174'),
   AUTHORITY_API_URL: z.string().default('http://localhost:3001'),
   AUTHORITY_API_KEY: z.string().optional(),

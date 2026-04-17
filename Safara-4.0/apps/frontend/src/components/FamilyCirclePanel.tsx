@@ -62,6 +62,32 @@ export default function FamilyCirclePanel() {
 
     const ciRaw = localStorage.getItem(`${LS_KEY}_checkins`);
     if (ciRaw) { try { setCheckIns(JSON.parse(ciRaw)); } catch {} }
+
+    // Fetch from backend to sync
+    const syncFromBackend = async () => {
+      const userId = localStorage.getItem("current_tid") || "";
+      if (userId) {
+        try {
+          const res = await fetch(`${API_BASE}/emergency-contacts/${userId}`);
+          if (res.ok) {
+            const backendContacts = await res.json();
+            if (Array.isArray(backendContacts) && backendContacts.length > 0) {
+              const mappedContacts: Contact[] = backendContacts.map((c: any) => ({
+                id: c.id,
+                name: c.name,
+                phone: c.phone,
+                relation: c.relation || "Other",
+                addedAt: c.createdAt || new Date().toISOString(),
+              }));
+              persistContacts(mappedContacts);
+            }
+          }
+        } catch (err) {
+          console.log("Sync from backend skipped - running offline mode");
+        }
+      }
+    };
+    syncFromBackend();
   }, []);
 
   const persistContacts = (list: Contact[]) => {
@@ -137,7 +163,14 @@ export default function FamilyCirclePanel() {
           notifyOnSos:   true,
           isActive:      true,
         }),
-      }).catch(() => {}); // silent
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success && data.contact) {
+            console.log("Contact saved to database:", data.contact.id);
+          }
+        })
+        .catch(err => console.log("Backend save skipped - running offline mode", err));
     }
 
     setNewName(""); setNewPhone(""); setNewRelation("Parent");
@@ -146,7 +179,23 @@ export default function FamilyCirclePanel() {
   };
 
   const removeContact = (id: string) => {
+    const contact = contacts.find(c => c.id === id);
     persistContacts(contacts.filter(c => c.id !== id));
+    
+    // Sync delete with backend
+    if (contact) {
+      fetch(`${API_BASE}/emergency-contacts/${id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            console.log("Contact removed from database");
+          }
+        })
+        .catch(err => console.log("Backend delete skipped - running offline mode", err));
+    }
   };
 
   // ── Share location ─────────────────────────────────────────────────────────
@@ -279,10 +328,17 @@ export default function FamilyCirclePanel() {
             <p className="text-xs text-slate-500 mt-1">Real-time updates sent to family when toggled on</p>
           </div>
           <button
-            onClick={toggleSharing}
-            className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${sharing ? "bg-purple-600" : "bg-slate-200"}`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              toggleSharing().catch(() => setSharing(false));
+            }}
+            className={`relative w-12 h-6 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 cursor-pointer ${sharing ? "bg-purple-600" : "bg-slate-200"}`}
+            type="button"
+            aria-pressed={sharing}
+            aria-label={`${sharing ? "Stop" : "Start"} live location sharing`}
           >
-            <div className={`absolute top-0.5 h-5 w-5 bg-white rounded-full shadow transition-transform duration-200 ${sharing ? "translate-x-6" : "translate-x-0.5"}`} />
+            <div className={`absolute top-0.5 left-0.5 h-5 w-5 bg-white rounded-full shadow-md transition-transform duration-200 pointer-events-none ${sharing ? "translate-x-6" : "translate-x-0"}`} />
           </button>
         </div>
 

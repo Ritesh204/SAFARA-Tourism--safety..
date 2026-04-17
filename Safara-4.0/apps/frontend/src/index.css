@@ -318,6 +318,42 @@
   .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Hide any stray range inputs unless explicitly requested */
+  input[type="range"] {
+    display: none !important;
+    opacity: 0;
+    height: 0;
+    width: 0;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  /* Show range inputs only when they have the data-visible attribute or specific class */
+  input[type="range"][data-visible],
+  input[type="range"].visible {
+    display: block !important;
+    opacity: 1;
+    height: auto;
+    width: auto;
+    pointer-events: auto;
+  }
+
+  /* Hide progress bars and unnecessary spinners */
+  progress {
+    display: none !important;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
 }
 @keyframes bounce-in {
   0%   { transform: scale(0.8); opacity: 0; }

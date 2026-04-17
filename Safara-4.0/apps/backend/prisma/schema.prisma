@@ -24,6 +24,20 @@ model User {
   offlineMaps            OfflineMapRegion[]
   safetySettings         SafetySettings?
   sosEmergencies         SOSEmergency[]
+  reviews                Review[]
+  ratings                Rating[]
+  communityPosts         CommunityPost[]
+  budgetAnalyses         BudgetAnalysis[]
+  feedbacks              TripFeedback[]
+  tripPlanners           TripPlanner[]
+  itineraryViews         ItineraryView[]
+  recommendations        Recommendation[]
+  agencyInteractions     AgencyInteraction[]
+  
+  // New: Feature interactions and incidents
+  featureInteractionLogs FeatureInteractionLog[]
+  incidentReports        IncidentReport[]
+  activityAudit          ActivityAudit[]
 }
 
 model Session {
@@ -279,8 +293,445 @@ model TouristTrip {
 
   sosEmergencies SOSEmergency[]
   activityLog    TripActivityLog[]
+  reviews        Review[]
+  ratings        Rating[]
+  budgetAnalyses BudgetAnalysis[]
+  feedbacks      TripFeedback[]
+  tripPlanners   TripPlanner[]
+  itineraryViews ItineraryView[]
+  recommendations Recommendation[]
+  
+  // New: Feature interactions and incidents
+  featureInteractionLogs FeatureInteractionLog[]
+  incidentReports        IncidentReport[]
 
   @@index([userId])
   @@index([status])
   @@index([createdAt])
+}
+
+// ============ Feature Tables ============
+
+model Review {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId      String
+  trip        TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+  destination String
+  title       String
+  content     String
+  rating      Int      @default(5) // 1-5 stars
+  images      String?  // JSON array of image URLs
+  tags        String?  // JSON array of tags
+  helpful     Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([destination])
+  @@index([createdAt])
+}
+
+model Rating {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId    String
+  trip      TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+  category  String   // "accommodation", "food", "attraction", "transport"
+  name      String   // Name of place/service being rated
+  score     Int      // 1-5
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model BudgetAnalysis {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId       String
+  trip         TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+  category     String   // "accommodation", "food", "transport", "activities", "shopping"
+  budgeted     Float
+  spent        Float
+  currency     String   @default("INR")
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model CommunityPost {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  content   String
+  category  String   // "tips", "photos", "questions", "reviews"
+  location  String?
+  images    String?  // JSON array of image URLs
+  likes     Int      @default(0)
+  comments  Int      @default(0)
+  shares    Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model TripFeedback {
+  id      String   @id @default(uuid())
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId  String
+  trip    TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+  subject String
+  message String
+  type    String   @default("feedback") // "feedback", "bug", "suggestion"
+  rating  Int?     // Optional overall satisfaction rating (1-5)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ============ Itinerary Planning Features ============
+
+model TripPlanner {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId    String?
+  trip      TouristTrip? @relation(fields: [tripId], references: [tid], onDelete: SetNull)
+  
+  destination  String
+  startDate    DateTime
+  endDate      DateTime
+  title        String
+  description  String?
+  dailyBudget  Float?
+  groupSize    Int?
+  travelStyle  String? // "adventure", "luxury", "budget", "cultural"
+  pace         String? // "relaxed", "moderate", "fast"
+  
+  activities   String? // JSON array of planned activities
+  notes        String?
+  
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([destination])
+  @@index([startDate])
+}
+
+model ItineraryView {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId    String
+  trip      TouristTrip @relation(fields: [tripId], references: [tid], onDelete: Cascade)
+  
+  dayNumber Int // Which day of trip
+  date      DateTime
+  activities String // JSON array of day activities
+  meals     String? // JSON {"breakfast": "", "lunch": "", "dinner": ""}
+  accommodation String?
+  notes     String?
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tripId])
+  @@index([date])
+}
+
+model Recommendation {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId    String?
+  trip      TouristTrip? @relation(fields: [tripId], references: [tid], onDelete: SetNull)
+  
+  destination String
+  category    String // "attraction", "restaurant", "stay", "activity", "transport"
+  name        String
+  description String?
+  address     String?
+  rating      Float?
+  estimatedCost Float?
+  source      String? // "ai", "community", "official"
+  
+  saved       Boolean @default(false)
+  visited     Boolean @default(false)
+  
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([destination])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model TravelAgency {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  city        String
+  state       String
+  phone       String?
+  email       String?
+  website     String?
+  rating      Float @default(0)
+  reviews     Int @default(0)
+  services    String? // JSON array of services
+  specialization String? // "adventure", "cultural", "luxury", "budget"
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([city])
+  @@index([state])
+  @@index([name])
+}
+
+model AgencyInteraction {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agencyId  String
+  
+  action    String // "viewed", "bookmarked", "contacted", "booked"
+  notes     String?
+  
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([agencyId])
+  @@index([createdAt])
+}
+
+// ============ Authority & Governance Models ============
+
+model Authority {
+  id              String   @id @default(uuid())
+  name            String
+  type            String   // "POLICE", "TOURISM", "MEDICAL", "TRANSPORT", "CUSTOMS", "LOCAL_ADMIN"
+  email           String?
+  phone           String?
+  address         String?
+  jurisdiction    String   // Region/State they cover
+  contactPerson   String?
+  
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  actions         AuthorityAction[]
+  incidentAssignments IncidentAssignment[]
+  
+  @@index([type])
+  @@index([jurisdiction])
+  @@index([isActive])
+}
+
+// ============ Feature Interaction Tracking ============
+
+model FeatureInteractionLog {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId          String?
+  trip            TouristTrip? @relation(fields: [tripId], references: [tid], onDelete: SetNull)
+  
+  featureName     String   // "TripPlanner", "SOS", "RiskZone", "Review", etc.
+  interactionType String   // "VIEW", "CREATE", "UPDATE", "DELETE", "SHARE", "REPORT"
+  
+  metadata        String?  // JSON - Feature-specific data
+  location        String?  // JSON {lat, lng}
+  deviceInfo      String?  // JSON - Device/OS info
+  
+  riskScore       Int      @default(0) // 0-100, higher = more suspicious
+  flagged         Boolean  @default(false)
+  flagReason      String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([userId])
+  @@index([tripId])
+  @@index([featureName])
+  @@index([interactionType])
+  @@index([flagged])
+  @@index([createdAt])
+}
+
+// ============ Incident & Report Management ============
+
+model IncidentReport {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId          String?
+  trip            TouristTrip? @relation(fields: [tripId], references: [tid], onDelete: SetNull)
+  
+  incidentType    String   // "SAFETY", "FRAUD", "HARASSMENT", "ACCIDENT", "CRIME", "HEALTH", "OTHER"
+  severity        String   @default("MEDIUM") // LOW, MEDIUM, HIGH, CRITICAL
+  title           String
+  description     String
+  location        String?  // JSON {lat, lng, address}
+  
+  evidence        String?  // JSON array of file IDs/URLs
+  witnesses       String?  // JSON array of witness contacts
+  
+  status          String   @default("OPEN") // OPEN, UNDER_REVIEW, ASSIGNED, RESOLVED, CLOSED, DISMISSED
+  
+  // Authority Sync
+  syncedToAuthority Boolean @default(false)
+  authorityIncidentId String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  reportedAt      DateTime @default(now())
+  
+  assignments     IncidentAssignment[]
+  actions         AuthorityAction[]
+  comments        IncidentComment[]
+  
+  @@index([userId])
+  @@index([tripId])
+  @@index([incidentType])
+  @@index([severity])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model IncidentAssignment {
+  id              String   @id @default(uuid())
+  incidentId      String
+  incident        IncidentReport @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  
+  authorityId     String
+  authority       Authority @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  
+  assignedAt      DateTime @default(now())
+  assignedBy      String?  // Admin who assigned
+  status          String   @default("PENDING") // PENDING, ACKNOWLEDGED, IN_PROGRESS, COMPLETED
+  
+  actionsTaken    String?  // JSON array of action summaries
+  completedAt     DateTime?
+  notes           String?
+  
+  @@unique([incidentId, authorityId])
+  @@index([incidentId])
+  @@index([authorityId])
+  @@index([status])
+}
+
+model IncidentComment {
+  id              String   @id @default(uuid())
+  incidentId      String
+  incident        IncidentReport @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  
+  authorId        String
+  // authorId can be userId, authorityId, or admin - stored as string
+  authorName      String?
+  authorType      String   // "TOURIST", "AUTHORITY", "ADMIN"
+  
+  comment         String
+  attachments     String?  // JSON array of file IDs
+  
+  isPublic        Boolean  @default(false) // Visible to tourist or authority only
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([incidentId])
+  @@index([createdAt])
+}
+
+// ============ Authority Actions on Data ============
+
+model AuthorityAction {
+  id              String   @id @default(uuid())
+  authorityId     String
+  authority       Authority @relation(fields: [authorityId], references: [id], onDelete: Restrict)
+  
+  incidentId      String?
+  incident        IncidentReport? @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  
+  actionType      String   // "VERIFY_IDENTITY", "ESCALATE", "BLOCK_USER", "FREEZE_TRIP", "COLLECT_EVIDENCE", "CONTACT_EMERGENCY", "SEND_ALERT"
+  targetUserId    String?
+  targetTripId    String?
+  
+  description     String
+  status          String   @default("INITIATED") // INITIATED, IN_PROGRESS, COMPLETED, FAILED
+  result          String?  // JSON - Result of the action
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  completedAt     DateTime?
+  
+  @@index([authorityId])
+  @@index([incidentId])
+  @@index([actionType])
+  @@index([status])
+}
+
+// ============ Activity Audit Trail ============
+
+model ActivityAudit {
+  id              String   @id @default(uuid())
+  userId          String
+  
+  entityType      String   // "USER", "TRIP", "SOS", "FEATURE", "INCIDENT"
+  entityId        String
+  
+  action          String   // CREATE, READ, UPDATE, DELETE, EXPORT, SHARE
+  changeData      String?  // JSON of what changed
+  
+  ipAddress       String?
+  userAgent       String?
+  
+  createdAt       DateTime @default(now())
+  
+  @@index([userId])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// ============ Feature Usage Metrics ============
+
+model FeatureUsageMetric {
+  id              String   @id @default(uuid())
+  featureName     String
+  
+  totalUsers      Int      @default(0)
+  activeUsers     Int      @default(0)
+  totalInteractions Int    @default(0)
+  
+  averageRating   Float    @default(0)
+  successRate     Float    @default(0) // Percentage
+  
+  lastUpdated     DateTime @default(now())
+  
+  @@unique([featureName])
+  @@index([featureName])
 }

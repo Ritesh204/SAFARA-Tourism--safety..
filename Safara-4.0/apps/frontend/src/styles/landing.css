@@ -404,6 +404,44 @@
 .lp-root input::placeholder,
 .lp-root textarea::placeholder { color: var(--lp-muted); }
 
+/* Hide range inputs unless explicitly styled in a component */
+.lp-root input[type="range"] {
+  display: none;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+/* Show range inputs only with explicit class */
+.lp-root input[type="range"].slider-visible {
+  display: block;
+  height: auto;
+  width: 100%;
+  padding: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Hide progress bars globally in landing*/
+.lp-root [role="progressbar"],
+.lp-root progress {
+  display: none !important;
+}
+
+/* Hide number input spinners */
+.lp-root input[type="number"]::-webkit-outer-spin-button,
+.lp-root input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.lp-root input[type="number"] {
+  -moz-appearance: textfield;
+}
+
 .lp-inline-form { display: flex; gap: 0.5rem; }
 
 /* Feature filter input */
@@ -1228,7 +1266,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
   cursor: pointer;
   transition: all 0.3s ease;
 }
